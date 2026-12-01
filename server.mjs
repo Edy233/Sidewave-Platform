@@ -17,7 +17,7 @@ const sessionLife = 7 * 86400;
 const usernamePattern = /^[a-z0-9][a-z0-9_-]{2,23}$/;
 const uidPattern = /^[a-f0-9-]{36}$/;
 const photoLimit = 5 * 1024 * 1024;
-const mime = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', jpg: 'image/jpeg', mp3: 'audio/mpeg' };
+const mime = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', jpg: 'image/jpeg', svg: 'image/svg+xml', mp3: 'audio/mpeg' };
 const staticPaths = new Map([['/', 'index.html'], ['/style.css', 'style.css'], ['/app.js', 'app.js'], ['/content.js', 'content.js']]);
 for (const id of ['lake', 'shore', 'ridge', 'dawn', 'night']) staticPaths.set('/media/' + id + '.jpg', 'media/' + id + '.jpg');
 

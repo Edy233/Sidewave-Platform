@@ -66,7 +66,7 @@ async function api(path, body) {
 }
 
 function button(label, action, type = '', glyph = '', attrs = '') {
-  const primary = type.includes('primary') ? ' style="background:#ff5500;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-weight:600"' : '';
+  const primary = type.includes('primary') ? ' style="background:#55aef5;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-weight:600"' : '';
   return `<button type="button" class="button ${type}" data-action="${action}"${primary} ${attrs}>${glyph ? icon(glyph) : ''}${label}</button>`;
 }
 
@@ -100,10 +100,10 @@ function render() {
     : Object.hasOwn(pages, route) ? pages[route]() : home();
   layout.innerHTML = `<div class="shell" style="display:flex;flex-direction:column;min-height:100vh;background:#fff;color:#111">
     <header class="topbar" style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #eaeaea;background:#fff">
-      <a class="logo" href="#home" style="display:flex;align-items:center;gap:8px;color:#ff5500;font-weight:800;text-decoration:none;font-size:20px"><span style="display:inline-block;height:20px">${icon('logo')}</span>tunecloud</a>
+      <a class="logo" href="#home" style="display:flex;align-items:center;gap:8px;color:#55aef5;font-weight:800;text-decoration:none;font-size:20px"><span style="display:inline-block;height:20px">${icon('logo')}</span>tunecloud</a>
       <form class="search-form" data-form="search" style="display:flex;align-items:center;gap:8px;flex:1;max-width:560px;margin:0 24px">${icon('search')}<input type="search" name="query" aria-label="Search members, tracks, and photos" placeholder="Search" style="flex:1;padding:7px 14px;border:1px solid #eaeaea;border-radius:26px;background:#f6f6f6;color:#111" value="${esc(state.search)}" required></form>
       <div class="top-actions" style="display:flex;align-items:center;gap:10px">${state.account
-        ? '<a href="#' + userRoute(state.account.username) + '" class="profile-mini" aria-label="My profile" style="display:flex;align-items:center;gap:8px;color:#ff5500;text-decoration:none;font-weight:600;font-size:14px">' + avatar(state.account.name) + '<span>' + esc(state.account.name) + '</span></a>'
+        ? '<a href="#' + userRoute(state.account.username) + '" class="profile-mini" aria-label="My profile" style="display:flex;align-items:center;gap:8px;color:#55aef5;text-decoration:none;font-weight:600;font-size:14px">' + avatar(state.account.name) + '<span>' + esc(state.account.name) + '</span></a>'
         : button('Sign in', 'login', 'plain') + button('Join tunecloud', 'signup', 'primary')}</div>
     </header>
     <div class="body" style="display:flex;flex:1">
@@ -153,7 +153,7 @@ function home() {
     </div>
     <aside class="stack gap right-rail">
       <section class="panel tight">
-        ${titleRow('In rotation', link('All tracks', 'music', 'text'))}
+        ${titleRow('Popular songs right now', link('All tracks', 'music', 'text'))}
         ${tracks.map(track => trackRow(track, true)).join('')}
       </section>
       <section class="panel explorer">
@@ -213,7 +213,7 @@ function trackRow(track, compact = false) {
   const access = canPlay(state.account, track);
   const label = access ? 'Play ' + track.title : 'Play ' + track.title + ' preview';
   return `<div class="track${compact ? ' compact-track' : ''}">
-    <img src="/media/${track.artwork}.jpg" alt="" loading="lazy"><div><strong>${track.title}</strong><small>${track.artist}${compact ? '' : ' · ' + track.album}</small></div>
+    <img src="/media/${track.artwork}.jpg" alt="${esc(track.title)} artwork" loading="lazy"><div><strong>${track.title}</strong><small>${compact ? 'by ' : ''}${track.artist}${compact ? '' : ' · ' + track.album}</small></div>
     ${compact ? '' : '<span class="track-length">' + (access ? clock(track.length) : '0:12 preview') + '</span>'}
     ${!access && !compact ? button('Unlock · ' + track.credits + ' credits', 'unlock/' + track.id, 'secondary credit-button') : ''}
     ${button(icon('play'), 'play/' + track.id, 'icon track-play', '', 'aria-label="' + label + '"')}
