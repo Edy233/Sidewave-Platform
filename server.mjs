@@ -110,7 +110,7 @@ function pageCursor(params) {
 
 function sendBytes(req, res, bytes, type, cache = 'no-cache') {
   const headers = { 'Content-Type': type, 'Cache-Control': cache };
-  const requestedRange = type === 'audio/mpeg' && req.headers.range;
+  const requestedRange = type.startsWith('audio/') && req.headers.range;
   if (requestedRange) {
     const match = /^bytes=(\d*)-(\d*)$/.exec(requestedRange);
     const start = match?.[1] ? Number(match[1]) : Math.max(0, bytes.length - Number(match?.[2]));
@@ -122,7 +122,7 @@ function sendBytes(req, res, bytes, type, cache = 'no-cache') {
     res.writeHead(206, { ...headers, 'Accept-Ranges': 'bytes', 'Content-Range': 'bytes ' + start + '-' + end + '/' + bytes.length, 'Content-Length': end - start + 1 });
     return res.end(req.method === 'HEAD' ? undefined : bytes.subarray(start, end + 1));
   }
-  res.writeHead(200, { ...headers, 'Content-Length': bytes.length, ...(type === 'audio/mpeg' ? { 'Accept-Ranges': 'bytes' } : {}) });
+  res.writeHead(200, { ...headers, 'Content-Length': bytes.length, ...(type.startsWith('audio/') ? { 'Accept-Ranges': 'bytes' } : {}) });
   res.end(req.method === 'HEAD' ? undefined : bytes);
 }
 
@@ -349,9 +349,11 @@ export async function createApp({ mongoUri, database = 'tunecloud', appOrigin = 
       if (!track) throw new HttpError(404, 'Track unavailable.');
       const full = url.searchParams.get('version') === 'full';
       if (full && !canPlay(account ? serialize(account) : null, track)) throw new HttpError(403, 'Unlock the track or join Plus to listen.');
-      const recording = track.credits === 0 ? './dist/media/afterglow.mp3'
-        : full ? './private-media/' + track.id + '.mp3' : './dist/media/' + track.id + '-preview.mp3';
-      return sendBytes(req, res, await readFile(new URL(recording, import.meta.url)), 'audio/mpeg', 'private, no-store');
+      const recording = track.audioFile ? './dist/media/' + track.audioFile
+        : track.credits === 0 ? './dist/media/afterglow.mp3'
+          : full ? './private-media/' + track.id + '.mp3' : './dist/media/' + track.id + '-preview.mp3';
+      const type = track.audioFile?.endsWith('.mp3') ? mime.mp3 : track.audioFile ? 'audio/wav' : mime.mp3;
+      return sendBytes(req, res, await readFile(new URL(recording, import.meta.url)), type, 'private, no-store');
     }
 
     if (!account) throw new HttpError(401, 'Sign in to continue.');

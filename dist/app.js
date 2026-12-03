@@ -1,4 +1,4 @@
-import { canPlay, collection, creditPacks, eligible, features, plans, tracks } from './content.js';
+import { canPlay, collection, creditPacks, eligible, features, plans, popularArtists, popularSongs, tracks } from './content.js';
 
 const icons = {
   logo: '<path fill="currentColor" stroke="none" d="M3 17c2 0 3-1 3-3 0-1 0.3-2 0.9-2.6 0.7-0.7 1.6-1.1 2.6-1.1 1.4 0 2.6 0.6 3.5 1.6s1.6 2.1 1.6 3.5c0 1.8-1.4 3.2-3.2 3.2-1.8 0-3.2-1.4-3.2-3.2S11 13.8 13 13.8c1 0 1.9 0.4 2.5 1 0.5-0.4 1.1-0.7 1.8-0.7 1.3 0 2.4 0.7 3.1 1.7 0.1-0.1 0.3-0.2 0.5-0.2 0.7 0 1.2 0.6 1.2 1.3s-0.6 1.3-1.3 1.3H3c-0.7 0-1.3-0.6-1.3-1.3S2.3 17 3 17z"/>',
@@ -98,30 +98,29 @@ function render() {
     : state.failure ? '<section class="panel"><h1>Connection unavailable</h1><p>' + esc(state.failure) + '</p>' + button('Retry', 'retry', 'primary') + '</section>'
     : state.error ? '<section class="panel"><h1>' + (names[route] || 'tunecloud') + '</h1><p>' + esc(state.error) + '</p>' + button('Retry', 'refresh') + '</section>'
     : Object.hasOwn(pages, route) ? pages[route]() : home();
-  layout.innerHTML = `<div class="shell" style="display:flex;flex-direction:column;min-height:100vh;background:#fff;color:#111">
-    <header class="topbar" style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #eaeaea;background:#fff">
-      <a class="logo" href="#home" style="display:flex;align-items:center;gap:8px;color:#55aef5;font-weight:800;text-decoration:none;font-size:20px"><span style="display:inline-block;height:20px">${icon('logo')}</span>tunecloud</a>
-      <form class="search-form" data-form="search" style="display:flex;align-items:center;gap:8px;flex:1;max-width:560px;margin:0 24px">${icon('search')}<input type="search" name="query" aria-label="Search members, tracks, and photos" placeholder="Search" style="flex:1;padding:7px 14px;border:1px solid #eaeaea;border-radius:26px;background:#f6f6f6;color:#111" value="${esc(state.search)}" required></form>
-      <div class="top-actions" style="display:flex;align-items:center;gap:10px">${state.account
-        ? '<a href="#' + userRoute(state.account.username) + '" class="profile-mini" aria-label="My profile" style="display:flex;align-items:center;gap:8px;color:#55aef5;text-decoration:none;font-weight:600;font-size:14px">' + avatar(state.account.name) + '<span>' + esc(state.account.name) + '</span></a>'
+  layout.innerHTML = `<div class="shell">
+    <aside class="sidebar">
+      <a class="logo" href="#home"><span>${icon('logo')}</span>tunecloud</a>
+      <nav aria-label="Main navigation">
+        ${nav('Home', 'home', 'home')}
+        <div class="nav-label">Discover</div>
+        ${nav('Commons', 'community', 'people')}${nav('Stillroom', 'photos', 'photo')}${nav('Lowline', 'music', 'music')}
+        <div class="nav-label">Account</div>
+        ${nav('Membership', 'billing', 'credit')}${nav('Settings', 'account', 'settings')}
+      </nav>
+      <div class="sidebar-bottom">${state.account
+        ? '<a href="#' + userRoute(state.account.username) + '" class="profile-link">' + avatar(state.account.name) + '<span><strong>' + esc(state.account.name) + '</strong><small>@' + esc(state.account.username) + '</small></span></a>'
+        : '<p>Join tunecloud to start posting, saving photos, and connecting with members.</p>' + button('Create account', 'signup', 'primary wide')}</div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="breadcrumb">${names[route] || 'tunecloud'}</div>
+        <form class="search-form" data-form="search">${icon('search')}<input type="search" name="query" aria-label="Search members" placeholder="Search members" value="${esc(state.search)}" required></form>
+        <div class="top-actions">${state.account
+        ? '<a href="#' + userRoute(state.account.username) + '" class="profile-mini" aria-label="My profile">' + avatar(state.account.name) + '<span>' + esc(state.account.name) + '</span></a>'
         : button('Sign in', 'login', 'plain') + button('Join tunecloud', 'signup', 'primary')}</div>
-    </header>
-    <div class="body" style="display:flex;flex:1">
-      <aside class="sidebar" style="width:280px;border-right:1px solid #eaeaea;background:#fff;overflow:auto">
-        <nav aria-label="Main navigation" style="padding:16px">
-          ${nav('Home', 'home', 'home')}
-          <div class="nav-label" style="font-size:11px;letter-spacing:0.1em;color:#666;margin:14px 8px 6px;text-transform:uppercase">Discover</div>
-          ${nav('Commons', 'community', 'people')}${nav('Stillroom', 'photos', 'photo')}${nav('Lowline', 'music', 'music')}
-          <div class="nav-label" style="font-size:11px;letter-spacing:0.1em;color:#666;margin:18px 8px 6px;text-transform:uppercase">Account</div>
-          ${nav('Membership', 'billing', 'credit')}${nav('Settings', 'account', 'settings')}
-        </nav>
-        <div class="sidebar-bottom" style="padding:16px">${state.account
-          ? '<a href="#' + userRoute(state.account.username) + '" class="profile-link" style="display:flex;align-items:center;gap:8px;color:#111;text-decoration:none">' + avatar(state.account.name) + '<span><strong>' + esc(state.account.name) + '</strong><small style="color:#666">@' + esc(state.account.username) + '</small></span></a>'
-          : '<p style="color:#111;margin:0 0 10px">Join tunecloud to start posting, saving photos, and connecting with members.</p>' + button('Create account', 'signup', 'primary wide')}</div>
-      </aside>
-      <div class="main-shell" style="flex:1;padding:24px;overflow:auto;background:#fff">
-        <main id="content" tabindex="-1">${body}</main>
-      </div>
+      </header>
+      <main id="content" tabindex="-1">${body}</main>
     </div>
   </div>`;
   if (focusedAction) [...layout.querySelectorAll('[data-action]')].find(element => element.dataset.action === focusedAction)?.focus({ preventScroll: true });
@@ -142,6 +141,9 @@ function titleRow(title, action = '') {
 }
 
 function home() {
+  const activeMembers = state.data?.feed?.items
+    ? [...new Map(state.data.feed.items.map(item => [item.author.username, item.author])).values()].slice(0, 5)
+    : [];
   return `<div class="dashboard">
     <div class="stack gap">
       ${featured()}
@@ -153,8 +155,9 @@ function home() {
     </div>
     <aside class="stack gap right-rail">
       <section class="panel tight">
-        ${titleRow('Popular songs right now', link('All tracks', 'music', 'text'))}
-        ${tracks.map(track => trackRow(track, true)).join('')}
+        ${titleRow('Popular songs right now', '<a class="button text" href="' + popularSongs.url + '" target="_blank" rel="noopener noreferrer">Full chart</a>')}
+        <p class="chart-source">${esc(popularSongs.source)} · Week of ${esc(popularSongs.week)}</p>
+        ${popularSongs.songs.map(song => `<div class="chart-song"><span class="chart-rank" aria-label="Rank ${song.rank}">${song.rank}</span><div><strong>${esc(song.title)}</strong><small>${esc(song.artist)}</small></div></div>`).join('')}
       </section>
       <section class="panel explorer">
         <h2>Explore tunecloud</h2>
@@ -162,6 +165,10 @@ function home() {
         <a href="#photos"><span class="feature-icon sage">${icon('photo')}</span><span><strong>Stillroom</strong><small>Photos and collections</small></span></a>
         <a href="#music"><span class="feature-icon peach">${icon('music')}</span><span><strong>Lowline</strong><small>Original tracks and previews</small></span></a>
       </section>
+      ${activeMembers.length ? `<section class="panel active-members">
+        <div class="section-title"><h2>Active members</h2><a class="button text" href="#community">See commons</a></div>
+        ${activeMembers.map(member => `<a class="active-member" href="#member/${esc(member.username)}">${avatar(member.name)}<span><strong>${esc(member.name)}</strong><small>@${esc(member.username)}</small></span></a>`).join('')}
+      </section>` : ''}
     </aside></div>`;
 }
 
@@ -212,8 +219,8 @@ function photos() {
 function trackRow(track, compact = false) {
   const access = canPlay(state.account, track);
   const label = access ? 'Play ' + track.title : 'Play ' + track.title + ' preview';
-  return `<div class="track${compact ? ' compact-track' : ''}">
-    <img src="/media/${track.artwork}.jpg" alt="${esc(track.title)} artwork" loading="lazy"><div><strong>${track.title}</strong><small>${compact ? 'by ' : ''}${track.artist}${compact ? '' : ' · ' + track.album}</small></div>
+  return `<div class="track${compact ? ' compact-track' : ''}" data-track-search="${esc([track.title, track.artist, track.album, track.genre || ''].join(' ').toLowerCase())}">
+    <img src="/media/${track.artwork}.jpg" alt="${esc(track.title)} artwork" loading="lazy"><div><strong>${esc(track.title)}</strong><small>${compact ? 'by ' : ''}${esc(track.artist)}${compact ? '' : ' · ' + [track.genre, track.album].filter(Boolean).map(esc).join(' · ')}</small>${track.license ? `<small class="track-credit">Licensed ${esc(track.license)} · <a href="${esc(track.sourceUrl)}" target="_blank" rel="noopener noreferrer">Attribution and source</a></small>` : ''}</div>
     ${compact ? '' : '<span class="track-length">' + (access ? clock(track.length) : '0:12 preview') + '</span>'}
     ${!access && !compact ? button('Unlock · ' + track.credits + ' credits', 'unlock/' + track.id, 'secondary credit-button') : ''}
     ${button(icon('play'), 'play/' + track.id, 'icon track-play', '', 'aria-label="' + label + '"')}
@@ -221,8 +228,12 @@ function trackRow(track, compact = false) {
 }
 
 function music() {
-  return heading('Lowline', 'Original recordings from the tunecloud catalog.')
-    + featured() + '<section class="panel section"><h2>All tracks</h2>' + tracks.map(track => trackRow(track)).join('') + '</section>'
+  const artists = new Set(tracks.map(track => track.artist)).size;
+  return heading('Lowline', `${tracks.length} tracks from ${artists} independent artists.`)
+    + featured() + `<section class="panel section artist-spotlight"><div><h2>Popular U.S. artists</h2><p class="muted">Open their official Spotify pages to hear full songs.</p></div><div class="artist-links">${popularArtists.map(artist => `<a href="${esc(artist.url)}" target="_blank" rel="noopener noreferrer">${esc(artist.name)}<span>Spotify ${icon('next')}</span></a>`).join('')}</div></section>`
+    + '<section class="panel section"><h2>All tracks</h2><p class="muted catalog-note">Explore the catalog by artist. Every track below is ready to play.</p>'
+    + '<label class="catalog-search"><span>Find a track or artist</span><input id="catalog-search" type="search" placeholder="Search title, artist, or genre" autocomplete="off"></label>'
+    + '<div class="catalog-tracks">' + tracks.map(track => trackRow(track)).join('') + '</div><p class="empty-note catalog-empty" hidden>No tracks match that search.</p></section>'
     + (state.account && eligible(state.account.plan, 'plus') && state.account.flags.listeningHistory ? '<section class="section panel"><h2>Listening history</h2>' +
       (state.account.history.length ? state.account.history.map(entry => {
         const track = tracks.find(item => item.id === entry.id);
@@ -391,7 +402,7 @@ async function play(id) {
   if (!track) return;
   const full = canPlay(state.account, track);
   state.current = { track, full };
-  audio.src = '/api/audio/' + track.id + (full ? '?version=full' : '');
+  audio.src = '/api/audio/' + track.id + (full && !track.audioFile ? '?version=full' : '');
   drawPlayer();
   try {
     await audio.play();
@@ -525,6 +536,17 @@ document.addEventListener('submit', async event => {
     const message = form.querySelector('[data-error]');
     if (message) { message.textContent = error.message; message.hidden = false; } else flash(error.message);
   } finally { busy = false; if (submitButton) submitButton.disabled = false; }
+});
+
+document.addEventListener('input', event => {
+  if (event.target.id !== 'catalog-search') return;
+  const query = event.target.value.trim().toLowerCase();
+  let visible = 0;
+  for (const track of document.querySelectorAll('.catalog-tracks [data-track-search]')) {
+    track.hidden = !track.dataset.trackSearch.includes(query);
+    if (!track.hidden) visible++;
+  }
+  document.querySelector('.catalog-empty').hidden = visible !== 0;
 });
 
 dialog.addEventListener('change', event => {

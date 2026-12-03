@@ -9,7 +9,7 @@ import { MongoMemoryReplSet } from 'mongodb-memory-server-core';
 import sharp from 'sharp';
 import Stripe from 'stripe';
 import { createApp } from '../server.mjs';
-import { canPlay, plans, tracks } from '../dist/content.js';
+import { canPlay, plans, popularArtists, tracks } from '../dist/content.js';
 
 const externalUri = process.env.MONGODB_TEST_URI;
 const range = { Range: 'bytes=0-255' };
@@ -64,8 +64,18 @@ function asUser(browser, response) {
   return browser(cookie.split(';')[0]);
 }
 
-test('the three tiers and audio entitlements use the product catalog', () => {
+test('the music catalog has playable originals from a wide artist roster', async () => {
   assert.deepEqual(plans.map(plan => plan.id), ['free', 'plus', 'studio']);
+  assert.ok(tracks.length >= 24);
+  assert.ok(new Set(tracks.map(track => track.artist)).size >= 18);
+  for (const track of tracks.filter(item => item.audioFile)) {
+    const audio = await readFile(new URL('../dist/media/' + track.audioFile, import.meta.url));
+    assert.equal(track.audioFile.endsWith('.mp3') ? audio.toString('ascii', 0, 3) : audio.toString('ascii', 0, 4),
+      track.audioFile.endsWith('.mp3') ? 'ID3' : 'RIFF', track.id + ' should have an audio recording');
+  }
+  assert.equal(tracks.filter(track => track.license === 'CC BY 4.0' && track.sourceUrl).length, 4);
+  assert.ok(popularArtists.length >= 6);
+  assert.ok(popularArtists.every(artist => new URL(artist.url).hostname === 'open.spotify.com'));
   assert.equal(canPlay(null, tracks[0]), true);
   assert.equal(canPlay({ plan: 'free', unlocked: [] }, tracks[1]), false);
   assert.equal(canPlay({ plan: 'plus', unlocked: [] }, tracks[1]), true);
@@ -75,6 +85,15 @@ test('the three tiers and audio entitlements use the product catalog', () => {
 test('signed-in users share real posts and photos with approved connections', async t => {
   const { browser } = await serverFor(t);
   const guest = browser();
+  const newCatalogTrack = tracks.find(track => track.audioFile);
+  assert.ok(newCatalogTrack);
+  const audioSample = await guest('/api/audio/' + newCatalogTrack.id, undefined, 206, { Range: 'bytes=0-255' });
+  assert.equal(audioSample.headers.get('content-type'), 'audio/wav');
+  assert.equal((await audioSample.arrayBuffer()).byteLength, 256);
+  const licensedTrack = tracks.find(track => track.license);
+  const licensedAudio = await guest('/api/audio/' + licensedTrack.id, undefined, 206, { Range: 'bytes=0-255' });
+  assert.equal(licensedAudio.headers.get('content-type'), 'audio/mpeg');
+  assert.equal((await licensedAudio.arrayBuffer()).byteLength, 256);
   const author = asUser(browser, await guest('/api/signup', { name: 'Test Author', username: 'test_author', password }));
   const viewer = asUser(browser, await guest('/api/signup', { name: 'Test Viewer', username: 'test_viewer', password }));
   await guest('/api/signup', { name: 'Duplicate', username: 'TEST_AUTHOR', password }, 409);

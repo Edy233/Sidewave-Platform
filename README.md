@@ -60,7 +60,14 @@ The suite starts a temporary MongoDB replica set and exercises sharing, photo up
 
 ## Media
 
-The three recordings were synthesized for this project. The Field Notes and hero photos are from Unsplash. [License and source photos](https://unsplash.com/license).
+The original tunecloud instrumentals were synthesized for this project. Lowline also includes four full tracks by Kevin MacLeod, used under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The music page displays attribution and links to each source:
+
+- [Cloud Dancer](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN2300007&Search=Search)
+- [Mesmerizing Galaxy](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN2300011&Search=Search)
+- [Southern Gothic](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN2300004&Search=Search)
+- [Morning](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN2300003&Search=Search)
+
+The Popular U.S. Artists section links to official Spotify artist catalogs; availability and full-song playback depend on Spotify and the listener's region/account. The Field Notes and hero photos are from Unsplash. [License and source photos](https://unsplash.com/license).
 
 - [Lake cabin](https://images.unsplash.com/photo-1470770841072-f978cf4d019e)
 - [Sunrise](https://images.unsplash.com/photo-1470252649378-9c29740c9fa8)
